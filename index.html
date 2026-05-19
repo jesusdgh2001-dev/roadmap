@@ -1053,57 +1053,43 @@
       { cls: 's-done', label: '✅ Completado' },
     ];
 
-    /* ── Codificación en URL hash ──
-       El hash es una cadena de 15 dígitos (0/1/2), uno por tarea.
-       Ej: #120000000000000 → t1=En Progreso, t2=Completado, resto=Pendiente
-       Compartir la URL permite que el cliente vea exactamente el mismo progreso. */
+    // Fuente de verdad en memoria — evita lecturas inconsistentes
+    let live = new Array(TASK_IDS.length).fill(0);
 
     function readHash() {
       const h = location.hash.slice(1);
-      if (h.length >= 15 && /^[012]{15}$/.test(h)) return h.split('').map(Number);
+      if (/^[012]{15}$/.test(h)) return h.split('').map(Number);
       return null;
     }
 
-    function writeHash(states) {
-      const hash = '#' + states.join('');
-      history.replaceState(null, '', hash);
+    function syncToURL() {
+      history.replaceState(null, '', '#' + live.join(''));
     }
 
-    function loadStates() {
-      // Prioridad: URL hash > localStorage > todo en 0
-      const fromHash = readHash();
-      return TASK_IDS.map((id, i) => {
-        if (fromHash) return fromHash[i];
-        return parseInt(localStorage.getItem('nk_' + id) || '0');
+    // Actualiza TODOS los botones con ese data-id (cubre duplicados en el HTML)
+    function applyAll(taskId, stateIdx) {
+      document.querySelectorAll('[data-id="' + taskId + '"]').forEach(btn => {
+        STATES.forEach(s => btn.classList.remove(s.cls));
+        btn.classList.add(STATES[stateIdx].cls);
+        btn.textContent = STATES[stateIdx].label;
       });
     }
 
-    function saveStates(states) {
-      writeHash(states);
-      TASK_IDS.forEach((id, i) => localStorage.setItem('nk_' + id, states[i]));
-    }
-
-    /* ── Interacción ── */
     function cycleStatus(btn) {
-      const idx = TASK_IDS.indexOf(btn.dataset.id);
-      const states = loadStates();
-      states[idx] = (states[idx] + 1) % STATES.length;
-      applyState(btn, states[idx]);
-      saveStates(states);
-      updateProgress(states);
+      const taskId = btn.dataset.id;
+      const i = TASK_IDS.indexOf(taskId);
+      if (i === -1) return;
+      live[i] = (live[i] + 1) % STATES.length;
+      applyAll(taskId, live[i]);
+      syncToURL();
+      try { localStorage.setItem('nk_' + taskId, live[i]); } catch (_) { }
+      updateProgress();
     }
 
-    function applyState(btn, idx) {
-      STATES.forEach(s => btn.classList.remove(s.cls));
-      btn.classList.add(STATES[idx].cls);
-      btn.textContent = STATES[idx].label;
-    }
-
-    /* ── Barras de progreso ── */
-    function updateProgress(states) {
+    function updateProgress() {
       let totalDone = 0;
       Object.entries(PHASES).forEach(([phase, ids]) => {
-        const done = ids.filter(id => states[TASK_IDS.indexOf(id)] === 2).length;
+        const done = ids.filter(id => live[TASK_IDS.indexOf(id)] === 2).length;
         const pct = Math.round((done / ids.length) * 100);
         const bar = document.getElementById('bar-' + phase);
         const lbl = document.getElementById('pct-' + phase);
@@ -1117,34 +1103,33 @@
       if (doneCount) doneCount.textContent = totalDone;
     }
 
-    /* ── Copiar enlace con estado actual ── */
     function copyShareLink() {
-      const states = loadStates();
-      writeHash(states);
-      const url = location.href.split('#')[0] + '#' + states.join('');
-      navigator.clipboard.writeText(url).then(() => {
-        const btn = document.getElementById('share-btn');
-        const orig = btn.textContent;
-        btn.textContent = '✓ Enlace copiado';
-        setTimeout(() => { btn.textContent = orig; }, 2200);
-      }).catch(() => {
-        prompt('Copia este enlace:', url);
-      });
+      syncToURL();
+      const url = location.href.split('#')[0] + '#' + live.join('');
+      navigator.clipboard.writeText(url)
+        .then(() => {
+          const btn = document.getElementById('share-btn');
+          const orig = btn.textContent;
+          btn.textContent = '✓ Enlace copiado';
+          setTimeout(() => { btn.textContent = orig; }, 2200);
+        })
+        .catch(() => prompt('Copia este enlace:', url));
     }
 
-    /* ── Inicialización ── */
     (function init() {
-      const states = loadStates();
-      // Si viene del hash, sincronizamos también localStorage
-      if (readHash()) saveStates(states);
-      document.querySelectorAll('.status-btn').forEach(btn => {
-        const idx = TASK_IDS.indexOf(btn.dataset.id);
-        applyState(btn, states[idx]);
+      const fromHash = readHash();
+      TASK_IDS.forEach((id, i) => {
+        if (fromHash) {
+          live[i] = fromHash[i];
+        } else {
+          try { live[i] = parseInt(localStorage.getItem('nk_' + id) || '0'); } catch (_) { live[i] = 0; }
+        }
       });
-      updateProgress(states);
+      syncToURL();
+      TASK_IDS.forEach((id, i) => applyAll(id, live[i]));
+      updateProgress();
     })();
   </script>
-
 </body>
 
 </html>
