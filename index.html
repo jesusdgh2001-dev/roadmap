@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ✏️ EDITAR: Título de la pestaña del navegador -->
+  <title>Nautika Pro 360 · Plan de Mejoras 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Design tokens (colores del login de la app) ─── */
+    :root {
+      --bg-deepest: #03080F;
+      --bg-base: #06121E;
+      --bg-raised: #0E2940;
+      --bg-surface: rgba(255, 255, 255, 0.06);
+
+      --accent-mid: #2BB8D9;
+      --accent-hi: #7FE3F0;
+      --accent-deep: #0E4F76;
+
+      --glass-fill: rgba(255, 255, 255, 0.08);
+      --glass-fill-s: rgba(255, 255, 255, 0.14);
+      --glass-hair: rgba(255, 255, 255, 0.18);
+      --glass-hi: rgba(255, 255, 255, 0.28);
+
+      --text-primary: #F2F5F9;
+      --text-muted: rgba(220, 238, 250, 0.8);
+      --text-faint: rgba(220, 235, 250, 0.45);
+
+      --green-done: #3CD37E;
+      --phase1-c: #2BB8D9;
+      /* Inspector — cyan */
+      --phase2-c: #3CD37E;
+      /* Ops/Commercial — green */
+      --phase3-c: #9B72F0;
+      /* Nuevas Pantallas — violet */
+      --phase4-c: #F0A668;
+      /* Finanzas — amber */
+    }
+
+    /* ─── Base ─── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Fondo — MaritimeBackdrop ─── */
+    .maritime-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(to bottom,
+          #0A1B2E 0%,
+          #0E2940 18%,
+          #08111C 45%,
+          #06121E 72%,
+          #03080F 100%);
+    }
+
+    .maritime-bg::before {
+      content: '';
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 680px;
+      height: 680px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%,
+          rgba(43, 184, 217, 0.18) 0%,
+          rgba(43, 184, 217, 0.06) 40%,
+          transparent 70%);
+      pointer-events: none;
+    }
+
+    .maritime-bg::after {
+      content: '';
+      position: absolute;
+      top: 480px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 900px;
+      height: 1px;
+      background: linear-gradient(to right,
+          transparent,
+          rgba(43, 184, 217, 0.35) 20%,
+          rgba(43, 184, 217, 0.55) 50%,
+          rgba(43, 184, 217, 0.35) 80%,
+          transparent);
+    }
+
+    /* ─── Layout wrapper ─── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+
+    /* ─── Header ─── */
+    header {
+      text-align: center;
+      padding: 52px 0 36px;
+    }
+
+    .medallion {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: conic-gradient(from 180deg,
+          rgba(255, 255, 255, 0.22) 0deg,
+          rgba(14, 79, 118, 0.9) 90deg,
+          rgba(43, 184, 217, 0.8) 180deg,
+          rgba(255, 255, 255, 0.12) 270deg,
+          rgba(255, 255, 255, 0.22) 360deg);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 0 28px rgba(43, 184, 217, 0.35), 0 6px 24px rgba(0, 0, 0, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+      font-size: 26px;
+    }
+
+    /* ✏️ EDITAR: Nombre de la empresa / app */
+    .wordmark {
+      font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      font-size: clamp(28px, 6vw, 42px);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .wordmark span {
+      font-style: italic;
+      color: var(--accent-mid);
+    }
+
+    .header-sub {
+      font-size: 11px;
+      letter-spacing: 3.2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 28px;
+    }
+
+    /* ─── KPI pills ─── */
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .kpi-pill {
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--glass-fill);
+      border: 0.5px solid var(--glass-hair);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .kpi-pill strong {
+      color: var(--accent-hi);
+    }
+
+    /* ─── Progress global ─── */
+    .global-progress-wrap {
+      background: var(--glass-fill);
+      border: 0.5px solid var(--glass-hair);
+      border-radius: 22px;
+      padding: 20px 24px;
+      margin-bottom: 36px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .gp-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 10px;
+    }
+
+    .gp-count {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-mid);
+      letter-spacing: 0;
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(to right, var(--accent-deep), var(--accent-mid), var(--accent-hi));
+      transition: width 0.5s ease;
+    }
+
+    /* ─── Timeline horizontal ─── */
+    .timeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 48px;
+      position: relative;
+      overflow-x: auto;
+      padding: 4px 8px;
+    }
+
+    .tl-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 110px;
+      flex: 1;
+      max-width: 200px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .tl-node:hover {
+      opacity: 0.85;
+    }
+
+    .tl-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      border: 1.5px solid;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s;
+    }
+
+    .tl-node:hover .tl-dot {
+      transform: scale(1.1);
+    }
+
+    .tl-label {
+      font-size: 10px;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    .tl-dates {
+      font-size: 9px;
+      color: rgba(220, 238, 250, 0.35);
+      text-align: center;
+      margin-top: 2px;
+      letter-spacing: 0.5px;
+    }
+
+    .tl-line {
+      flex: 1;
+      height: 1.5px;
+      min-width: 20px;
+      background: linear-gradient(to right, var(--glass-hair), rgba(255, 255, 255, 0.06));
+      margin-bottom: 32px;
+    }
+
+    /* ─── Phase section ─── */
+    .phase {
+      margin-bottom: 48px;
+    }
+
+    .phase-header {
+      background: var(--glass-fill);
+      border: 0.5px solid var(--glass-hair);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 24px 16px;
+      box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .phase-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .phase-num {
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .phase-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 0.5px solid;
+    }
+
+    .priority-alta {
+      color: var(--accent-mid);
+      border-color: rgba(43, 184, 217, 0.45);
+      background: rgba(43, 184, 217, 0.12);
+    }
+
+    .priority-media {
+      color: #F0A668;
+      border-color: rgba(240, 166, 104, 0.45);
+      background: rgba(240, 166, 104, 0.10);
+    }
+
+    .phase-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: clamp(18px, 3.5vw, 24px);
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .phase-dates {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* Phase progress bar */
+    .phase-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .phase-bar-track {
+      flex: 1;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .phase-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .phase-bar-pct {
+      font-size: 11px;
+      font-weight: 600;
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* ─── Cards grid ─── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 0;
+    }
+
+    .task-card {
+      background: rgba(6, 18, 30, 0.6);
+      border: 0.5px solid rgba(255, 255, 255, 0.09);
+      padding: 16px 20px;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .task-card:hover {
+      background: rgba(14, 41, 64, 0.7);
+    }
+
+    .task-card:last-child,
+    .task-card:nth-last-child(2):nth-child(odd):last-child {
+      border-bottom-left-radius: 0;
+    }
+
+    .cards-grid .task-card:last-child {
+      border-radius: 0 0 22px 22px;
+    }
+
+    .cards-grid .task-card:nth-last-child(-n+2) {
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Round bottom corners of last row */
+    .phase-cards {
+      overflow: hidden;
+      border-radius: 0 0 22px 22px;
+      border: 0.5px solid rgba(255, 255, 255, 0.09);
+      border-top: none;
+    }
+
+    .card-inner {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .card-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--glass-fill);
+      border: 0.5px solid var(--glass-hair);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-num {
+      font-size: 9.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 3px;
+    }
+
+    /* ✏️ EDITAR: Títulos de tarjeta — en .card-title dentro del HTML */
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+      margin-bottom: 5px;
+    }
+
+    /* ✏️ EDITAR: Descripción de tarjeta — en .card-desc dentro del HTML */
+    .card-desc {
+      font-size: 12px;
+      color: var(--text-faint);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    /* ─── Status badge (interactive) ─── */
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border: 0.5px solid;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+      background: none;
+      outline: none;
+    }
+
+    .status-btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .status-btn:active {
+      transform: translateY(0);
+    }
+
+    .s-pending {
+      color: rgba(220, 238, 250, 0.55);
+      border-color: rgba(220, 238, 250, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .s-progress {
+      color: var(--accent-hi);
+      border-color: rgba(43, 184, 217, 0.4);
+      background: rgba(43, 184, 217, 0.12);
+    }
+
+    .s-done {
+      color: var(--green-done);
+      border-color: rgba(60, 211, 126, 0.4);
+      background: rgba(60, 211, 126, 0.10);
+    }
+
+    /* Pulse animation for in-progress */
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(43, 184, 217, 0.3);
+      }
+
+      50% {
+        box-shadow: 0 0 0 4px rgba(43, 184, 217, 0.0);
+      }
+    }
+
+    .s-progress {
+      animation: pulse-glow 2s infinite;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      text-align: center;
+      padding: 32px 0 0;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    footer span {
+      color: var(--accent-mid);
+    }
+
+    /* ─── Scroll to phase links ─── */
+    .tl-node {
+      text-decoration: none;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 560px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tl-node {
+        min-width: 76px;
+      }
+
+      .tl-label {
+        font-size: 9px;
+      }
+    }
+
+    /* ─── Divider between phase header and cards ─── */
+    .phase-divider {
+      border: none;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+      margin: 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ FONDO NÁUTICO ═══ -->
+  <div class="maritime-bg"></div>
+
+  <!-- ═══ PÁGINA ═══ -->
+  <div class="page">
+
+    <!-- ═══ HEADER ═══ -->
+    <header>
+      <div class="medallion">⚓</div>
+      <!-- ✏️ EDITAR: Nombre de la app -->
+      <div class="wordmark">Nautika <span>Pro 360</span></div>
+      <!-- ✏️ EDITAR: Subtítulo del documento -->
+      <div class="header-sub">Plan de Mejoras · Mayo – Junio 2026</div>
+
+      <!-- KPI pills -->
+      <div class="kpi-row">
+        <div class="kpi-pill"><strong>15</strong> mejoras</div>
+        <div class="kpi-pill"><strong>4</strong> fases</div>
+        <div class="kpi-pill"><strong>2</strong> semanas</div>
+        <!-- ✏️ EDITAR: Nombre del cliente -->
+        <div class="kpi-pill"> <strong>Blue Seas</strong></div>
+      </div>
+    </header>
+
+    <!-- ═══ PROGRESO GLOBAL ═══ -->
+    <div class="global-progress-wrap">
+      <div class="gp-label">
+        <span>Progreso General</span>
+        <span class="gp-count"><span id="done-count">0</span> / 15</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="global-bar" style="width:0%"></div>
+      </div>
+      <div style="margin-top:14px;text-align:right;">
+        <button id="share-btn" onclick="copyShareLink()" style="
+          display:inline-flex;align-items:center;gap:6px;
+          padding:7px 16px;border-radius:999px;
+          background:linear-gradient(to bottom,rgba(127,227,240,0.18),rgba(43,184,217,0.12));
+          border:0.5px solid rgba(43,184,217,0.45);
+          color:#7FE3F0;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+          cursor:pointer;transition:all 0.2s;
+        ">🔗 Copiar enlace del progreso</button>
+      </div>
+    </div>
+
+    <!-- ═══ TIMELINE ═══ -->
+    <nav class="timeline" aria-label="Fases del proyecto">
+      <a class="tl-node" href="#fase1">
+        <div class="tl-dot" style="background:rgba(43,184,217,0.15);border-color:rgba(43,184,217,0.6);color:#7FE3F0;">1
+        </div>
+        <div class="tl-label">Inspector</div>
+        <div class="tl-dates">19–22 May</div>
+      </a>
+      <div class="tl-line"></div>
+      <a class="tl-node" href="#fase2">
+        <div class="tl-dot" style="background:rgba(60,211,126,0.15);border-color:rgba(60,211,126,0.6);color:#3CD37E;">2
+        </div>
+        <div class="tl-label">Ops & Com.</div>
+        <div class="tl-dates">23–27 May</div>
+      </a>
+      <div class="tl-line"></div>
+      <a class="tl-node" href="#fase3">
+        <div class="tl-dot" style="background:rgba(155,114,240,0.15);border-color:rgba(155,114,240,0.6);color:#C4ADFF;">
+          3</div>
+        <div class="tl-label">Pantallas</div>
+        <div class="tl-dates">27–29 May</div>
+      </a>
+      <div class="tl-line"></div>
+      <a class="tl-node" href="#fase4">
+        <div class="tl-dot" style="background:rgba(240,166,104,0.15);border-color:rgba(240,166,104,0.6);color:#F0A668;">
+          4</div>
+        <div class="tl-label">Finanzas</div>
+        <div class="tl-dates">29–30 May</div>
+      </a>
+    </nav>
+
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!--  FASE 1 — INSPECTOR & TIME SHEET AUTOMATION    -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="phase" id="fase1">
+      <div class="phase-header">
+        <div class="phase-meta">
+          <span class="phase-num">Fase 01</span>
+          <span class="phase-badge priority-alta">Prioridad Alta</span>
+        </div>
+        <!-- ✏️ EDITAR: Título de la fase -->
+        <div class="phase-title">Inspector &amp; Time Sheet Automation</div>
+        <!-- ✏️ EDITAR: Fechas y duración -->
+        <div class="phase-dates">19 May – 22 May · 4 días</div>
+        <div class="phase-bar-row">
+          <div class="phase-bar-track">
+            <div class="phase-bar-fill" id="bar-f1"
+              style="width:0%;background:linear-gradient(to right,#0E4F76,#2BB8D9,#7FE3F0)"></div>
+          </div>
+          <span class="phase-bar-pct" id="pct-f1" style="color:#7FE3F0">0%</span>
+        </div>
+      </div>
+
+      <div class="phase-cards">
+        <div class="cards-grid">
+
+          <!-- ✏️ EDITAR: Tarjeta 1 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🕐</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 01</div>
+                <div class="card-title">Automatizar Time Sheet</div>
+                <div class="card-desc">Los 5 estados de la inspección y Waiting Day se marcan automáticamente en el time
+                  sheet por el
+                  inspector en la app.</div>
+                <button class="status-btn s-pending" data-id="t1" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+          <!-- ✏️ EDITAR: Tarjeta 2 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">📅</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 02</div>
+                <div class="card-title">Waiting Day Seleccionable</div>
+                <div class="card-desc">Waiting Day y día de viaje quedan como campos seleccionables en la cotizacion del
+                  servicio.</div>
+                <button class="status-btn s-pending" data-id="t2" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ✏️ EDITAR: Tarjeta 3 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">💰</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 03</div>
+                <div class="card-title">Fee Manual para SIRE 2.0</div>
+                <div class="card-desc">Campo de ingreso manual de fee para inspecciones SIRE 2.0 dentro del flujo de la
+                  nueva solicitud
+                </div>
+                <button class="status-btn s-pending" data-id="t3" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 4 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">✅</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 04</div>
+                <div class="card-title">Confirmar Cambio de Estados en el panel de inspector</div>
+                <div class="card-desc">Agregar fecha y hora al confirmar estados. Waiting Day de más de 3 días se activa
+                  automáticamente y permite agregar un comentario.</div>
+                <button class="status-btn s-pending" data-id="t4" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 5 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🗑️</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 05</div>
+                <div class="card-title">Eliminar Consulta No Seleccionada</div>
+                <div class="card-desc">Cuando el inspector no es seleccionado en una consulta de disponibilidad, esa
+                  consulta se elimina automáticamente de su vista.</div>
+                <button class="status-btn s-pending" data-id="t5" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /cards-grid -->
+      </div><!-- /phase-cards -->
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!--  FASE 2 — OPERATIONS & COMMERCIAL              -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="phase" id="fase2">
+      <div class="phase-header">
+        <div class="phase-meta">
+          <span class="phase-num">Fase 02</span>
+          <span class="phase-badge priority-alta">Prioridad Alta</span>
+        </div>
+        <!-- ✏️ EDITAR: Título de la fase -->
+        <div class="phase-title">Operations &amp; Commercial</div>
+        <!-- ✏️ EDITAR: Fechas y duración -->
+        <div class="phase-dates">23 May – 27 May · 3 días</div>
+        <div class="phase-bar-row">
+          <div class="phase-bar-track">
+            <div class="phase-bar-fill" id="bar-f2"
+              style="width:0%;background:linear-gradient(to right,#0A3D25,#3CD37E,#9BE8C0)"></div>
+          </div>
+          <span class="phase-bar-pct" id="pct-f2" style="color:#3CD37E">0%</span>
+        </div>
+      </div>
+
+      <div class="phase-cards">
+        <div class="cards-grid">
+
+          <!-- ✏️ EDITAR: Tarjeta 6 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🕔</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 06</div>
+                <div class="card-title">TBC y ETD</div>
+                <div class="card-desc">En la cotizacion de servicios: dejar campo de hora y agregar opciones.
+                  TBC y ETD.</div>
+                <button class="status-btn s-pending" data-id="t6" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+          <!-- ✏️ EDITAR: Tarjeta 6 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">📄</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 07</div>
+                <div class="card-title">Modificacion y creacion de nuevos formatos de documentos
+                  (Cotizaciones,Nominaciones, Total expenses, Time sheets)</div>
+                <div class="card-desc">En la cotizacion de servicios: dejar campo de hora y agregar opciones.
+                  TBC y ETD.</div>
+                <button class="status-btn s-pending" data-id="t6" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+          <!-- ✏️ EDITAR: Tarjeta 7 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">👤</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 07</div>
+                <div class="card-title">Agregar Nuevos Inspectores</div>
+                <div class="card-desc">Operaciones y Comercial podrán agregar nuevos inspectores y darles acceso a la
+                  aplicación directamente.</div>
+                <button class="status-btn s-pending" data-id="t7" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 8 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🔄</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 08</div>
+                <div class="card-title">Reasignar Nominación</div>
+                <div class="card-desc">Botón para reasignar una nominación a un nuevo inspector desde Operaciones.
+                  Solicita aprobación al cliente antes de confirmar el cambio.</div>
+                <button class="status-btn s-pending" data-id="t8" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 9 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">✏️</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 09</div>
+                <div class="card-title">Cambiar Información de la Inspección</div>
+                <div class="card-desc">Posibilidad de editar y actualizar los datos de una inspección ya creada desde el
+                  portal de Operaciones.</div>
+                <button class="status-btn s-pending" data-id="t9" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /cards-grid -->
+      </div><!-- /phase-cards -->
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!--  FASE 3 — NUEVAS PANTALLAS & ACCESOS           -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="phase" id="fase3">
+      <div class="phase-header">
+        <div class="phase-meta">
+          <span class="phase-num">Fase 03</span>
+          <span class="phase-badge priority-media">Prioridad Media</span>
+        </div>
+        <!-- ✏️ EDITAR: Título de la fase -->
+        <div class="phase-title">Nuevas Pantallas &amp; Accesos</div>
+        <!-- ✏️ EDITAR: Fechas y duración -->
+        <div class="phase-dates">27 May – 29 May · 3 días</div>
+        <div class="phase-bar-row">
+          <div class="phase-bar-track">
+            <div class="phase-bar-fill" id="bar-f3"
+              style="width:0%;background:linear-gradient(to right,#2D0F7A,#9B72F0,#C4ADFF)"></div>
+          </div>
+          <span class="phase-bar-pct" id="pct-f3" style="color:#C4ADFF">0%</span>
+        </div>
+      </div>
+
+      <div class="phase-cards">
+        <div class="cards-grid">
+
+          <!-- ✏️ EDITAR: Tarjeta 10 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🏢</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 10</div>
+                <div class="card-title">Pantalla de Clientes</div>
+                <div class="card-desc">Nueva pantalla donde el cliente puede hacer solicitudes, recibir y aprobar
+                  cotizaciones, y gestionar el reasignado de inspector.</div>
+                <button class="status-btn s-pending" data-id="t10" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 11 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🤝</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 11</div>
+                <div class="card-title">Tabla de buques</div>
+                <div class="card-desc">Agregar tabla de buques y darles acceso a esa tabla a socios.</div>
+                <button class="status-btn s-pending" data-id="t11" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 12 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">📎</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 12</div>
+                <div class="card-title">Adjuntar Reportes</div>
+                <div class="card-desc">Adjuntar reportes al inspector, al cliente y a Comercial. Se admiten más de 5
+                  archivos al adjuntar.</div>
+                <button class="status-btn s-pending" data-id="t12" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 13 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">📊</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 13</div>
+                <div class="card-title">Descargar Estadísticas</div>
+                <div class="card-desc">Botón para exportar y descargar las estadísticas de la plataforma en formato de
+                  reporte.</div>
+                <button class="status-btn s-pending" data-id="t13" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /cards-grid -->
+      </div><!-- /phase-cards -->
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════ -->
+    <!--  FASE 4 — FINANZAS & REPORTES                  -->
+    <!-- ═══════════════════════════════════════════════ -->
+    <section class="phase" id="fase4">
+      <div class="phase-header">
+        <div class="phase-meta">
+          <span class="phase-num">Fase 04</span>
+          <span class="phase-badge priority-media">Prioridad Media</span>
+        </div>
+        <!-- ✏️ EDITAR: Título de la fase -->
+        <div class="phase-title">Finanzas &amp; Reportes</div>
+        <!-- ✏️ EDITAR: Fechas y duración -->
+        <div class="phase-dates">29 May – 30 May · 2 días</div>
+        <div class="phase-bar-row">
+          <div class="phase-bar-track">
+            <div class="phase-bar-fill" id="bar-f4"
+              style="width:0%;background:linear-gradient(to right,#7A3A2E,#F0A668,#FFD9B0)"></div>
+          </div>
+          <span class="phase-bar-pct" id="pct-f4" style="color:#F0A668">0%</span>
+        </div>
+      </div>
+
+      <div class="phase-cards">
+        <div class="cards-grid">
+
+          <!-- ✏️ EDITAR: Tarjeta 14 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">💱</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 14</div>
+                <div class="card-title">Currency en Detalles Financieros</div>
+                <div class="card-desc">Agregar campo de divisa (Currency) en los detalles financieros de cada
+                  inspector.</div>
+                <button class="status-btn s-pending" data-id="t14" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ✏️ EDITAR: Tarjeta 15 -->
+          <div class="task-card">
+            <div class="card-inner">
+              <div class="card-icon">🧾</div>
+              <div class="card-body">
+                <div class="card-num">Tarea 15</div>
+                <div class="card-title">Tarifas de Inspecciones en Finanzas</div>
+                <div class="card-desc">- En la sección de Finanzas, mostrar el Time Sheet completo y Total Expenses
+                  asociados a cada inspección.
+                  - Agregar tarifas de inspecciones SIRE 2.0 por cliente </div>
+                <button class="status-btn s-pending" data-id="t15" onclick="cycleStatus(this)">⬜ Pendiente</button>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /cards-grid -->
+      </div><!-- /phase-cards -->
+    </section>
+
+
+    <!-- ═══ FOOTER ═══ -->
+    <!-- ✏️ EDITAR: Información del pie de página -->
+    <footer>
+      <span>Nautika Pro 360</span>
+    </footer>
+
+  </div><!-- /page -->
+
+
+  <!-- ═══ JAVASCRIPT — Estado de tareas ═══ -->
+  <script>
+    const TASK_IDS = ['t1','t2','t3','t4','t5','t6','t7','t8','t9','t10','t11','t12','t13','t14','t15'];
+
+    const PHASES = {
+      f1: ['t1','t2','t3','t4','t5'],
+      f2: ['t6','t7','t8','t9'],
+      f3: ['t10','t11','t12','t13'],
+      f4: ['t14','t15'],
+    };
+
+    const STATES = [
+      { cls: 's-pending',  label: '⬜ Pendiente'  },
+      { cls: 's-progress', label: '🔵 En Progreso' },
+      { cls: 's-done',     label: '✅ Completado'  },
+    ];
+
+    /* ── Codificación en URL hash ──
+       El hash es una cadena de 15 dígitos (0/1/2), uno por tarea.
+       Ej: #120000000000000 → t1=En Progreso, t2=Completado, resto=Pendiente
+       Compartir la URL permite que el cliente vea exactamente el mismo progreso. */
+
+    function readHash() {
+      const h = location.hash.slice(1);
+      if (h.length >= 15 && /^[012]{15}$/.test(h)) return h.split('').map(Number);
+      return null;
+    }
+
+    function writeHash(states) {
+      const hash = '#' + states.join('');
+      history.replaceState(null, '', hash);
+    }
+
+    function loadStates() {
+      // Prioridad: URL hash > localStorage > todo en 0
+      const fromHash = readHash();
+      return TASK_IDS.map((id, i) => {
+        if (fromHash) return fromHash[i];
+        return parseInt(localStorage.getItem('nk_' + id) || '0');
+      });
+    }
+
+    function saveStates(states) {
+      writeHash(states);
+      TASK_IDS.forEach((id, i) => localStorage.setItem('nk_' + id, states[i]));
+    }
+
+    /* ── Interacción ── */
+    function cycleStatus(btn) {
+      const idx = TASK_IDS.indexOf(btn.dataset.id);
+      const states = loadStates();
+      states[idx] = (states[idx] + 1) % STATES.length;
+      applyState(btn, states[idx]);
+      saveStates(states);
+      updateProgress(states);
+    }
+
+    function applyState(btn, idx) {
+      STATES.forEach(s => btn.classList.remove(s.cls));
+      btn.classList.add(STATES[idx].cls);
+      btn.textContent = STATES[idx].label;
+    }
+
+    /* ── Barras de progreso ── */
+    function updateProgress(states) {
+      let totalDone = 0;
+      Object.entries(PHASES).forEach(([phase, ids]) => {
+        const done = ids.filter(id => states[TASK_IDS.indexOf(id)] === 2).length;
+        const pct  = Math.round((done / ids.length) * 100);
+        const bar  = document.getElementById('bar-' + phase);
+        const lbl  = document.getElementById('pct-' + phase);
+        if (bar) bar.style.width = pct + '%';
+        if (lbl) lbl.textContent = pct + '%';
+        totalDone += done;
+      });
+      const globalBar  = document.getElementById('global-bar');
+      const doneCount  = document.getElementById('done-count');
+      if (globalBar) globalBar.style.width = Math.round((totalDone / 15) * 100) + '%';
+      if (doneCount) doneCount.textContent = totalDone;
+    }
+
+    /* ── Copiar enlace con estado actual ── */
+    function copyShareLink() {
+      const states = loadStates();
+      writeHash(states);
+      const url = location.href.split('#')[0] + '#' + states.join('');
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('share-btn');
+        const orig = btn.textContent;
+        btn.textContent = '✓ Enlace copiado';
+        setTimeout(() => { btn.textContent = orig; }, 2200);
+      }).catch(() => {
+        prompt('Copia este enlace:', url);
+      });
+    }
+
+    /* ── Inicialización ── */
+    (function init() {
+      const states = loadStates();
+      // Si viene del hash, sincronizamos también localStorage
+      if (readHash()) saveStates(states);
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        const idx = TASK_IDS.indexOf(btn.dataset.id);
+        applyState(btn, states[idx]);
+      });
+      updateProgress(states);
+    })();
+  </script>
+
+</body>
+
+</html>
